@@ -5557,15 +5557,51 @@ function equipmentDrawPool(pack, rarity) {
 
 /* Every card a rotating pack draws comes through here, so a weighted pack
    cannot silently skip its weighting in one branch and honour it in another. */
+/* The cards of the rolled rarity, or of the nearest rarity that has any.
+ *
+ * The roster lets a player untick survivors, and only eight perks in the game
+ * are Legendary, none of them General. A roster without those survivors has no
+ * Legendary cards at all, and a Legendary roll used to come back empty: a
+ * shelf pack quietly dealt one card short, and a duplicate rotating pack took
+ * the tokens and dealt nothing.
+ *
+ * Steps down first, so the fallback can never be used to farm a better card
+ * than the roll, and only reaches upward when nothing lower is left. */
+const DRAW_RARITY_ORDER = ["Common", "Rare", "Epic", "Legendary"];
+
+function poolAtNearestRarity(cardPool, rarity) {
+
+    const exact = cardPool.filter(card => card.rarity === rarity);
+
+    if (exact.length || DRAW_RARITY_ORDER.indexOf(rarity) === -1) {
+        return exact;
+    }
+
+    const at = DRAW_RARITY_ORDER.indexOf(rarity);
+    const nearest = DRAW_RARITY_ORDER.slice(0, at).reverse()
+        .concat(DRAW_RARITY_ORDER.slice(at + 1));
+
+    for (const fallback of nearest) {
+
+        const cards = cardPool.filter(card => card.rarity === fallback);
+
+        if (cards.length) {
+            return cards;
+        }
+
+    }
+
+    return [];
+
+}
+
 function rotatingCardPool(pack, cardPool, rarity) {
 
     if (pack.itemWeight) {
         return equipmentDrawPool(pack, rarity);
     }
 
-    return cardPool.filter(
-        card => card.rarity === rarity
-    );
+    return poolAtNearestRarity(cardPool, rarity);
 
 }
 
@@ -6255,9 +6291,7 @@ if (specialOdds) {
             
         ];
 
-        let possibleCards = cardPool.filter(
-            card => card.rarity === rarity
-        );
+        let possibleCards = poolAtNearestRarity(cardPool, rarity);
 
         if (possibleCards.length === 0) {
             console.warn("No cards found for rarity:", rarity);
