@@ -27,6 +27,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { fold, LOCAL_NAME } from './lib/renames.mjs';
 
 const REPO = path.resolve(import.meta.dirname, '..');
 const SRC = process.env.DBDBUILDS
@@ -52,41 +53,32 @@ const survivors = new Function(
   '; return survivorsData2026;'
 )();
 
-const norm = (name) => String(name)
-  .toLowerCase()
-  .replace(/^tw:/, 'teamwork:')
-  .replace(/[^a-z0-9]/g, '');
-
 /* Their spelling → our spelling, so everything downstream speaks in card names
    that actually exist in the pool. */
 const byNorm = new Map();
 for (const perk of gameData.perks) {
-  if (perk.rarity !== 'Special') byNorm.set(norm(perk.name), perk.name);
+  if (perk.rarity !== 'Special') byNorm.set(fold(perk.name), perk.name);
 }
 
-/* The two divergences norm() cannot reach, because they are different words
-   rather than different punctuation: no amount of case-folding turns
-   "One-Two-Three-Four!" into "1 2 3 4!", and ours drops the "Invocation:"
-   prefix their table keeps.
+/* The divergences fold() cannot reach, because they are different words rather
+   than different punctuation: no amount of case-folding turns
+   "One-Two-Three-Four!" into "1 2 3 4!", or "Will to Live" into "Decisive
+   Strike". Those live in tools/lib/renames.mjs, shared with the other builders.
  *
- * Keyed by their name and never the reverse. Ours is the spelling printed on
- * the card, and card.name is what every save is written against, so this table
- * bends the incoming side to fit the pool and never the pool to fit the table.
+ * Read their name → ours and never the reverse. Ours is the spelling printed
+ * on the card, and card.name is what every save is written against, so the
+ * table bends the incoming side to fit the pool and never the pool to fit it.
  *
- * These two silently cost Vee Boonyasak and Taurie Cain a perk each: the join
- * dropped what it could not match, so both shipped as two-perk survivors whose
- * character set could never be completed. The check below is what makes the
- * next one loud instead. */
-const ALIASES = {
-  'One-Two-Three-Four!': '1 2 3 4!',
-  'Invocation: Treacherous Crows': 'Treacherous Crows',
-};
-
-const ours = (their) => byNorm.get(norm(ALIASES[their] ?? their));
+ * Two of these silently cost Vee Boonyasak and Taurie Cain a perk each: the
+ * join dropped what it could not match, so both shipped as two-perk survivors
+ * whose character set could never be completed. The check below is what makes
+ * the next one loud instead. */
+const ours = (their) => byNorm.get(fold(LOCAL_NAME[their] ?? their));
 
 const roster = [];
 const owner = {};
 const unmatched = [];
+const absent = [];
 
 for (const entry of Object.values(survivors)) {
 
@@ -94,8 +86,14 @@ for (const entry of Object.values(survivors)) {
   const mine = theirs.map(ours).filter(Boolean);
 
   /* A survivor whose perks this game does not carry has nothing to complete,
-     so listing them would only be a row that can never move. */
-  if (!mine.length) continue;
+     so listing them would only be a row that can never move. Named in the
+     report all the same: this is also what a survivor looks like when the game
+     renames all three of their perks at once, which is how Laurie Strode would
+     have dropped off the roster with her perks filed as General. */
+  if (!mine.length) {
+    absent.push(entry.name);
+    continue;
+  }
 
   /* But a survivor carrying SOME of their perks is never a real state. The pool
      holds whole characters, so a partial match means a spelling this join could
@@ -263,3 +261,7 @@ console.log(`  partial sets     ${roster.length - complete}`);
 console.log(`  portraits        ${copied} copied, ${faceless} without one`);
 console.log(`  general perks    ${general.length}`);
 console.log(`  perks mapped     ${Object.keys(owner).length}/${gameData.perks.filter((p) => p.rarity !== 'Special').length}`);
+if (absent.length) {
+  console.log(`  not in the pool  ${absent.join(', ')}`);
+  console.log('                   (new survivor, or all three perks renamed: see tools/lib/renames.mjs)');
+}

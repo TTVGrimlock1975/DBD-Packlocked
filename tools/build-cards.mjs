@@ -20,6 +20,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { slugify, resolvePerkIcon } from './lib/resolve.mjs';
+import { upstreamName } from './lib/renames.mjs';
 
 const REPO = path.resolve(import.meta.dirname, '..');
 const SRC = process.env.DBDBUILDS
@@ -171,6 +172,25 @@ for (const [category, names] of Object.entries(addonsByCategory)) {
   for (const name of names) categoryOfAddon.set(name, category);
 }
 
+/* Add-ons the game has taken out. Patch 9.1.0's Key rework cut Keys down to
+   one add-on per rarity, and DBDVault dropped the rest from ITEM_TYPE_ADDONS
+   while keeping their art and text. They stay in this pool, because players
+   already own them and card.name is what their saves hold, so their family is
+   written down here instead of looked up. Without this the script threw on
+   the first one and had not been able to run since. */
+const RETIRED_ADDON_CATEGORY = {
+  'Eroded Token': 'Key',
+  'Gold Token': 'Key',
+  'Milky Glass': 'Key',
+  'Prayer Beads': 'Key',
+  'Prayer Rope': 'Key',
+  'Scratched Pearl': 'Key',
+  'Weaved Ring': 'Key',
+};
+for (const [name, category] of Object.entries(RETIRED_ADDON_CATEGORY)) {
+  if (!categoryOfAddon.has(name)) categoryOfAddon.set(name, category);
+}
+
 /* The four Specials aren't real DBD perks -- they're this game's own
    invention -- so DBDBuilds has no art for them and resolvePerkIcon can only
    ever fail to find one, landing all four on the blank placeholder. Each
@@ -199,7 +219,10 @@ for (const card of gameData.perks) {
         continue;
     }
 
-    const declared = declaredIcon.get(slugify(card.name));
+    /* Looked up under the name DBDVault uses today, then under ours. A renamed
+       perk is filed under its new name there, and its icon went with it. */
+    const declared = declaredIcon.get(slugify(upstreamName(card.name)))
+      ?? declaredIcon.get(slugify(card.name));
     const file = (declared && perkFiles.includes(declared))
       ? declared
       : resolvePerkIcon(card.name, perkFiles);
@@ -230,10 +253,14 @@ for (const card of gameData.items) {
 }
 
 for (const card of gameData.addons) {
-  const sourceCategory = categoryOfAddon.get(card.name);
+  /* An add-on DBDVault has renamed is listed there under its new name only.
+     The card keeps the name it was pulled under. */
+  const theirs = upstreamName(card.name);
+
+  const sourceCategory = categoryOfAddon.get(theirs);
   if (!sourceCategory) throw new Error(`add-on in the pool but not in any ITEM_TYPE_ADDONS list: ${card.name}`);
 
-  const rel = addonIcon.get(card.name);
+  const rel = addonIcon.get(theirs);
   if (!rel) throw new Error(`no ADDON_ICON entry for: ${card.name}`);
 
   card.icon = vendor(path.join(SRC, 'public', rel), 'addons');

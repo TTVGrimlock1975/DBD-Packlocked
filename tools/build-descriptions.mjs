@@ -16,6 +16,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { upstreamName } from './lib/renames.mjs';
 
 const REPO = path.resolve(import.meta.dirname, '..');
 const SRC = process.env.DBDBUILDS
@@ -47,13 +48,25 @@ function unescapeJsString(raw) {
   return raw.replace(/\\(.)/g, '$1');
 }
 
+/* DBDVault opens a removed add-on's text with a capitalised banner, written
+   for a site that lists every add-on side by side. On a card the player owns
+   it reads as an error message, so the banner comes off the front and a short
+   note goes on the end. The effect text underneath is left as it was. */
+const RETIRED = /^THIS ADD-ON WAS DECOMMISSIONED in Patch ([\d.]+[a-z]?)[^:]*:[^.]*\.\s*/;
+
+function retiredNote(text) {
+  const m = text.match(RETIRED);
+  if (!m) return text;
+  return `${text.slice(m[0].length)}\n\n_Removed from the game in Patch ${m[1]}._`;
+}
+
 function readDescriptions(sectionName, lineRegex) {
   const map = new Map();
   for (const line of section(sectionName).split('\n')) {
     const m = line.match(lineRegex);
     if (!m) continue;
     const name = m[1] ?? m[2];
-    map.set(name, unescapeJsString(m[3]));
+    map.set(name, retiredNote(unescapeJsString(m[3])));
   }
   return map;
 }
@@ -74,7 +87,9 @@ const missing = [];
 
 for (const card of wanted) {
   const source = card.type === 'Item' ? itemDesc : addonDesc;
-  const text = source.get(card.name);
+  /* Read under the name DBDVault uses today. A renamed add-on has no entry
+     under the name this game still prints. */
+  const text = source.get(upstreamName(card.name));
   if (text) {
     found[card.name] = text;
   } else {
