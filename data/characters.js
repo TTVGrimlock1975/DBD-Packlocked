@@ -12,7 +12,7 @@
 // source as the perk art. Null where the source has no picture for them; the
 // row falls back to initials.
 //
-// 54 survivors · 54 with all three perks present
+// 55 survivors · 55 with all three perks present
 // 14 general perks · 5 specials
 
 const characterData = {
@@ -61,7 +61,8 @@ const characterData = {
         { name: "Renato Lyra", portrait: "images/characters/RenatoLyra_Portrait.webp", perks: ["Background Player", "Blood Rush", "Teamwork: Collective Stealth"] },
         { name: "Rick Grimes", portrait: "images/characters/RickGrimes_Portrait.webp", perks: ["Apocalyptic Ingenuity", "Come And Get Me!", "TW: Toughen Up"] },
         { name: "Sable Ward", portrait: "images/characters/SableWard_Portrait.webp", perks: ["Wicked", "Strength in Shadows", "Invocation: Weaving Spiders"] },
-        { name: "Shane Wiigwaas", portrait: "images/characters/ShaneWiigwaas_Portrait.webp", perks: ["Wide Open Throttle", "Lend A Hand", "Cross Examination"] },
+        { name: "Shane Wiigwaas", portrait: "images/characters/ShaneWiigwaas_Portrait_v2.webp", perks: ["Wide Open Throttle", "Lend A Hand", "Cross Examination"] },
+        { name: "Sienna Shaw", portrait: "images/characters/SiennaShaw_Portrait.webp", perks: ["Valkyrie's Rage", "Shared Trauma", "Best Gift Ever"] },
         { name: "Steve Harrington", portrait: "images/characters/SteveHarrington_Portrait.webp", perks: ["Babysitter", "Camaraderie", "Second Wind"] },
         { name: "Taurie Cain", portrait: "images/characters/TaurieCain_Portrait.webp", perks: ["Treacherous Crows", "Clean Break", "Shoulder The Burden"] },
         { name: "Thalita Lyra", portrait: "images/characters/ThalitaLyra_Portrait.webp", perks: ["Cut Loose", "Friendly Competition", "Teamwork: Power of Two"] },

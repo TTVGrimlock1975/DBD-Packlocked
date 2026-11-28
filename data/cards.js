@@ -131,6 +131,14 @@ gameData.perks.push(
         realName: null
     },
     {
+        name: "Best Gift Ever",
+        rarity: "Rare",
+        type: "Perk",
+        icon: "images/cards/perks/iconPerks_BestGiftEver.webp",
+        category: null,
+        realName: null
+    },
+    {
         name: "Better Than New",
         rarity: "Common",
         type: "Perk",
@@ -438,7 +446,7 @@ gameData.perks.push(
         name: "Decisive Strike",
         rarity: "Legendary",
         type: "Perk",
-        icon: "images/cards/perks/iconPerks_DecisiveStrike.png",
+        icon: "images/cards/perks/iconPerks_DecisiveStrike.webp",
         category: null,
         realName: null
     },
@@ -1123,6 +1131,14 @@ gameData.perks.push(
         realName: null
     },
     {
+        name: "Shared Trauma",
+        rarity: "Common",
+        type: "Perk",
+        icon: "images/cards/perks/iconPerks_SharedTrauma.webp",
+        category: null,
+        realName: null
+    },
+    {
         name: "Shoulder The Burden",
         rarity: "Legendary",
         type: "Perk",
@@ -1375,6 +1391,14 @@ gameData.perks.push(
         rarity: "Rare",
         type: "Perk",
         icon: "images/cards/perks/iconPerks_UrbanEvasion.webp",
+        category: null,
+        realName: null
+    },
+    {
+        name: "Valkyrie's Rage",
+        rarity: "Rare",
+        type: "Perk",
+        icon: "images/cards/perks/iconPerks_ValkyriesRage.webp",
         category: null,
         realName: null
     },
@@ -2014,6 +2038,14 @@ gameData.addons.push(
         type: "Addon",
         icon: "images/cards/addons/iconAddon_SharpenedFlint.webp",
         category: "Map",
+        realName: null
+    },
+    {
+        name: "Shrill Whistle",
+        rarity: "Common",
+        type: "Addon",
+        icon: "images/cards/addons/iconAddon_ShrillWhistle.webp",
+        category: "Key",
         realName: null
     },
     {
