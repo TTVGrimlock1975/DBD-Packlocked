@@ -7515,6 +7515,45 @@ function readSave(key, fallback) {
 
 }
 
+/* Reads a save key that must hold a list, keeping only the entries `keep`
+   accepts. readSave only stops JSON that will not parse, and the import
+   checks no more than that, so a key holding "{}" or a list with a null in it
+   got in. The first .forEach or .name then threw out of loadCurrentGame and
+   left the slot half-loaded, with no way back through the UI. */
+function readSaveList(key, keep) {
+
+    const value = readSave(key, []);
+
+    if (!Array.isArray(value)) {
+
+        console.warn("Save key is not a list, using default:", key);
+
+        return [];
+
+    }
+
+    return value.filter(keep);
+
+}
+
+function isName(entry) {
+
+    return typeof entry === "string";
+
+}
+
+function isRecord(entry) {
+
+    return !!entry && typeof entry === "object" && !Array.isArray(entry);
+
+}
+
+function isCardRecord(entry) {
+
+    return isRecord(entry) && typeof entry.name === "string";
+
+}
+
 function loadCurrentGame() {
 
     /* A pack left sealed when the slot changed would otherwise strand this
@@ -7524,11 +7563,11 @@ function loadCurrentGame() {
     tokens =
         Number(localStorage.getItem(getSaveKey("tokens"))) || 0;
 
-    inventory = readSave("inventory", []);
+    inventory = readSaveList("inventory", isCardRecord);
 
-    collection = readSave("collection", []);
+    collection = readSaveList("collection", isName);
 
-    foilCollection = readSave("foilCollection", []);
+    foilCollection = readSaveList("foilCollection", isName);
 
     /* Null for every save written before this existed, and null is read as the
        whole roster by ui/roster.js. An old save therefore opens playing exactly
@@ -7536,7 +7575,7 @@ function loadCurrentGame() {
        opens the panel and unticks something. */
     rosterState = readSave("roster", null);
 
-    jackBuildsSeen = readSave("jackBuildsSeen", []);
+    jackBuildsSeen = readSaveList("jackBuildsSeen", isName);
 
     /* Shape-checked rather than taken on trust. readSave only guards against
        JSON that will not parse, so a key holding valid-but-wrong JSON still
@@ -7629,7 +7668,7 @@ function loadCurrentGame() {
         getTotalCards()
     );
 
-    eventLog = readSave("history", []);
+    eventLog = readSaveList("history", isRecord);
 
     const savedLoadout = readSave("loadout", null);
 
@@ -7691,7 +7730,7 @@ function loadCurrentGame() {
         consolationStreak: savedStats.consolationStreak || 0
     };
 
-    dailyShop = readSave("dailyShop", []);
+    dailyShop = readSaveList("dailyShop", isCardRecord);
 
     /* buyShopCard trusts these rows outright -- name, rarity and type go
        straight into inventory with no lookup against gameData -- so an
@@ -7715,8 +7754,7 @@ function loadCurrentGame() {
 
     });
 
-    rotatingPackShop =
-    readSave("rotatingPackShop", []);
+    rotatingPackShop = readSaveList("rotatingPackShop", isRecord);
     
     if (dailyShop.length === 0) {
 
