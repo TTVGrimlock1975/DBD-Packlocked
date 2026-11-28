@@ -5229,7 +5229,15 @@ function sellCard(target) {
        name here is what lets Pity and Forge -- and the Collection screen,
        and character-set completion, all of which read this same array --
        start treating it as missing again instead of a dead end. */
-    const stillOwned = inventory.some(
+    /* Equipped copies count too. Equipping takes the copy out of `inventory`
+       and into the loadout, so checking inventory alone read "equip one, sell
+       the other" as the last copy gone, and un-collected a card that was
+       sitting in a loadout slot. */
+    const equipped = loadout.perks
+        .concat(loadout.item ? [loadout.item] : [], loadout.addons)
+        .some(c => c && c.name === card.name);
+
+    const stillOwned = equipped || inventory.some(
         c => c.name === card.name && (c.amount || 0) > 0
     );
 
